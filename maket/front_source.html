@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<style>
+@page { size: 206mm 156mm; margin: 0; }
+html,body { margin:0; padding:0; }
+svg { display:block; width:206mm; height:156mm; }
+.script { font-family:'Lobster'; }
+.logo { font-family:'Russo One'; }
+.label { font-family:'Montserrat'; font-weight:600; }
+</style></head>
+<body>
+<svg id="s" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 206 156">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0a2a78"/>
+    <stop offset="0.55" stop-color="#1450b8"/>
+    <stop offset="1" stop-color="#2a76e0"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#7fc4ff" stop-opacity="0.55"/>
+    <stop offset="1" stop-color="#7fc4ff" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffffff"/>
+    <stop offset="1" stop-color="#cfe6ff"/>
+  </linearGradient>
+  <linearGradient id="jersey" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#2a55c9"/>
+    <stop offset="1" stop-color="#173a96"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ffd35a"/>
+    <stop offset="1" stop-color="#e09a12"/>
+  </linearGradient>
+  <filter id="sh" x="-20%" y="-20%" width="140%" height="140%">
+    <feDropShadow dx="0.6" dy="0.8" stdDeviation="0.7" flood-color="#04113a" flood-opacity="0.55"/>
+  </filter>
+  <g id="flake" stroke="#fff" stroke-width="0.9" stroke-linecap="round" fill="none">
+    <g id="arm"><line x1="0" y1="0" x2="0" y2="-10"/><polyline points="-2.6,-7.6 0,-5.4 2.6,-7.6"/><polyline points="-1.8,-10 0,-8.4 1.8,-10"/></g>
+    <use href="#arm" transform="rotate(60)"/><use href="#arm" transform="rotate(120)"/>
+    <use href="#arm" transform="rotate(180)"/><use href="#arm" transform="rotate(240)"/><use href="#arm" transform="rotate(300)"/>
+    <circle r="1.4" fill="#fff" stroke="none"/>
+  </g>
+</defs>
+
+<rect width="206" height="156" fill="url(#bg)"/>
+<ellipse cx="103" cy="70" rx="95" ry="60" fill="url(#glow)"/>
+<g id="stars"></g>
+<g id="far"></g>
+<g id="flakes"></g>
+
+<!-- snowy ground -->
+<path d="M0 122 Q30 114 60 120 T120 119 T206 116 L206 156 L0 156 Z" fill="url(#snow)"/>
+<path d="M0 128 Q40 122 80 127 T160 125 T206 124" fill="none" stroke="#b8d8fb" stroke-width="0.6"/>
+
+<!-- goal -->
+<g id="goal" transform="translate(58,84)">
+  <g stroke="#cfe4ff" stroke-width="0.25" opacity="0.85" id="net"></g>
+  <path d="M0 40 L0 0 L68 0 L68 40" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+</g>
+
+<g id="trees"></g>
+
+<!-- boy -->
+<g transform="translate(14,29) scale(0.92)" filter="url(#sh)">
+  <!-- back leg (standing) -->
+  <path d="M33 86 L31 110 L39 110 L41 86 Z" fill="#f4c49d"/>
+  <rect x="30" y="96" width="10" height="14" rx="2" fill="#1d43b0"/>
+  <rect x="30" y="99" width="10" height="1.6" fill="#fff"/><rect x="30" y="102" width="10" height="1.6" fill="#fff"/>
+  <path d="M28 109 Q28 115 36 115 L43 115 Q45 112 40 109 Z" fill="#111"/>
+  <!-- front leg on ball -->
+  <path d="M44 86 L58 96 L62 104 L56 106 L50 99 L40 92 Z" fill="#f4c49d"/>
+  <path d="M52 99 L60 95 L64 103 L57 107 Z" fill="#1d43b0"/>
+  <path d="M54 98 L61 96 M55 100.5 L62 98.5" stroke="#fff" stroke-width="1.3"/>
+  <path d="M57 106 L65 101 Q70 100 70 104 L62 109 Q58 110 57 106 Z" fill="#111"/>
+  <!-- shorts -->
+  <path d="M28 78 L54 78 L56 92 L45 93 L41 85 L37 93 L26 92 Z" fill="#132f86"/>
+  <text x="30.5" y="90.5" font-family="Russo One" font-size="6.5" fill="#fff">10</text>
+  <!-- left arm (down, out) -->
+  <path d="M26 58 Q18 62 16 72 L21 74 Q23 66 29 63 Z" fill="url(#jersey)"/>
+  <path d="M16 72 L14 80 L19 81 L21 74 Z" fill="#f4c49d"/>
+  <circle cx="16.5" cy="82" r="3.4" fill="#f4c49d"/>
+  <!-- torso -->
+  <path d="M26 57 Q40 53 54 57 L56 80 Q40 83 26 80 Z" fill="url(#jersey)"/>
+  <path d="M35 56 L40 63 L45 56" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M27 60 L27 79 M53 60 L54.5 79" stroke="#5f8ef0" stroke-width="0.8"/>
+  <!-- chest badge -->
+  <path d="M43 63 L50 63 L50 67 Q50 71 46.5 72.5 Q43 71 43 67 Z" fill="#0f2a6e" stroke="#ffd35a" stroke-width="0.5"/>
+  <text x="46.5" y="69.6" text-anchor="middle" font-family="Russo One" font-size="3" fill="#fff">RB</text>
+  <!-- right arm raised, fist -->
+  <path d="M53 57 Q61 58 63 64 L58 67 Q56 62 52 62 Z" fill="url(#jersey)"/>
+  <path d="M58 66 L63 64 L66 52 L61 51 Z" fill="#f4c49d"/>
+  <rect x="59.5" y="44" width="8" height="8.5" rx="3" fill="#f4c49d"/>
+  <path d="M60.5 47 L66.5 47 M60.5 49.5 L66.5 49.5" stroke="#d9a07a" stroke-width="0.45"/>
+  <!-- neck -->
+  <rect x="36" y="52" width="8" height="5" fill="#e9b48b"/>
+  <!-- head -->
+  <circle cx="26" cy="41" r="3.6" fill="#f4c49d"/><circle cx="54" cy="41" r="3.6" fill="#f4c49d"/>
+  <circle cx="40" cy="39" r="14.5" fill="#f4c49d"/>
+  <!-- hair -->
+  <path d="M25.5 34 Q27 22 40 23 Q53 22 54.5 34 L54.5 40 Q51 33 47 34 Q44 30 40 33 Q36 29 32 34 Q28 32 25.5 41 Z" fill="#6b3a1c"/>
+  <!-- face -->
+  <path d="M31 38.5 Q33.5 36 36 38.5 M44 38.5 Q46.5 36 49 38.5" fill="none" stroke="#3a1c0c" stroke-width="1" stroke-linecap="round"/>
+  <path d="M31.5 35 Q33.5 33.6 35.5 34.6 M44.5 34.6 Q46.5 33.6 48.5 35" fill="none" stroke="#5a2e14" stroke-width="0.7" stroke-linecap="round"/>
+  <ellipse cx="30.5" cy="43.5" rx="2.6" ry="1.6" fill="#ff8f8f" opacity="0.6"/>
+  <ellipse cx="49.5" cy="43.5" rx="2.6" ry="1.6" fill="#ff8f8f" opacity="0.6"/>
+  <path d="M33.5 43.5 Q40 53 46.5 43.5 Z" fill="#8c1d1d"/>
+  <path d="M34.5 44 L45.5 44 L45 45.4 L35 45.4 Z" fill="#fff"/>
+  <path d="M36.5 49 Q40 47 43.5 49 Q40 51 36.5 49 Z" fill="#ff6f6f"/>
+  <!-- santa hat -->
+  <path d="M25 27 Q27 10 42 9 Q55 9 57 25 Z" fill="#d81f26"/>
+  <path d="M30 14 Q16 10 10 24 L15.5 26.5 Q19 17 32 19 Z" fill="#c4161d"/>
+  <rect x="22.5" y="23" width="37" height="7" rx="3.5" fill="#fff" transform="rotate(-3 41 26)"/>
+  <circle cx="11" cy="27" r="4.6" fill="#fff"/>
+</g>
+
+<!-- ball -->
+<g transform="translate(73.5,136.5)" filter="url(#sh)">
+  <circle r="8" fill="#fff" stroke="#222" stroke-width="0.4"/>
+  <path d="M0 -2.6 L2.5 -0.8 L1.5 2.1 L-1.5 2.1 L-2.5 -0.8 Z" fill="#1b1b1b"/>
+  <path d="M0 -8 L1.6 -5.6 L0 -4.3 L-1.6 -5.6 Z M7.6 -2.5 L5.3 -1.6 L4.4 -3.4 L6.3 -5.2 Z M-7.6 -2.5 L-5.3 -1.6 L-4.4 -3.4 L-6.3 -5.2 Z M4.7 6.4 L3.2 4.2 L4.8 3.0 L6.8 4.5 Z M-4.7 6.4 L-3.2 4.2 L-4.8 3.0 L-6.8 4.5 Z" fill="#1b1b1b"/>
+  <path d="M0 -2.6 L0 -4.3 M2.5 -0.8 L4.4 -1.6 M-2.5 -0.8 L-4.4 -1.6 M1.5 2.1 L3.2 4.2 M-1.5 2.1 L-3.2 4.2" stroke="#1b1b1b" stroke-width="0.4"/>
+</g>
+
+<!-- club shield -->
+<g transform="translate(122,34)" filter="url(#sh)">
+  <path d="M0 6 Q0 2 4 2 L60 2 Q64 2 64 6 L64 42 Q64 66 32 82 Q0 66 0 42 Z" fill="url(#gold)"/>
+  <path d="M3 7 Q3 5 5 5 L59 5 Q61 5 61 7 L61 42 Q61 63 32 78.5 Q3 63 3 42 Z" fill="#0d2466"/>
+  <clipPath id="sc"><path d="M5 44 L59 44 L59 42 Q59 62 32 76.5 Q5 62 5 42 Z"/></clipPath>
+  <g clip-path="url(#sc)" id="stripes"></g>
+  <rect x="7" y="8" width="50" height="12" rx="2" fill="#ffffff"/>
+  <text x="32" y="17.6" text-anchor="middle" class="logo" font-size="10" fill="#0d2466" letter-spacing="0.6">ARMAN</text>
+  <rect x="3" y="23" width="58" height="19" fill="#13307f"/>
+  <line x1="3" y1="23" x2="61" y2="23" stroke="#ffd35a" stroke-width="0.8"/>
+  <line x1="3" y1="42" x2="61" y2="42" stroke="#ffd35a" stroke-width="0.8"/>
+  <text x="32" y="39.2" text-anchor="middle" class="logo" font-size="17" fill="#ffffff">RB</text>
+  <path id="star" d="M0 -4.4 L1.1 -1.4 L4.2 -1.4 L1.7 0.5 L2.6 3.6 L0 1.8 L-2.6 3.6 L-1.7 0.5 L-4.2 -1.4 L-1.1 -1.4 Z" fill="url(#gold)" transform="translate(10.5,33) scale(1.15)"/>
+  <use href="#star" transform="translate(43,0)"/>
+  <g transform="translate(32,58)">
+    <circle r="9" fill="#fff" stroke="#0d2466" stroke-width="0.6"/>
+    <path d="M0 -3 L2.85 -0.9 L1.75 2.4 L-1.75 2.4 L-2.85 -0.9 Z" fill="#f28c18"/>
+    <path d="M0 -9 L1.8 -6.3 L0 -4.9 L-1.8 -6.3 Z M8.6 -2.8 L6 -1.8 L5 -3.8 L7.1 -5.9 Z M-8.6 -2.8 L-6 -1.8 L-5 -3.8 L-7.1 -5.9 Z M5.3 7.2 L3.6 4.8 L5.4 3.4 L7.7 5.1 Z M-5.3 7.2 L-3.6 4.8 L-5.4 3.4 L-7.7 5.1 Z" fill="#f28c18"/>
+    <path d="M0 -3 L0 -4.9 M2.85 -0.9 L5 -1.8 M-2.85 -0.9 L-5 -1.8 M1.75 2.4 L3.6 4.8 M-1.75 2.4 L-3.6 4.8" stroke="#0d2466" stroke-width="0.45"/>
+  </g>
+</g>
+
+<!-- greeting -->
+<g filter="url(#sh)">
+  <text x="190" y="128" text-anchor="end" class="script" font-size="17" fill="#ffffff" stroke="#0d2466" stroke-width="1.4" paint-order="stroke" stroke-linejoin="round">С Новым</text>
+  <text x="197" y="146" text-anchor="end" class="script" font-size="17" fill="#ffffff" stroke="#0d2466" stroke-width="1.4" paint-order="stroke" stroke-linejoin="round">годом!</text>
+</g>
+
+<!-- name label -->
+<g transform="translate(89,131)">
+  <rect width="56" height="17" rx="3.5" fill="#ffffff" stroke="#9cc6f5" stroke-width="0.6" opacity="0.96"/>
+  <text x="28" y="6.2" text-anchor="middle" class="label" font-size="3.5" fill="#0d2466">Новогодний подарок для</text>
+  <line x1="5" y1="13" x2="51" y2="13" stroke="#0d2466" stroke-width="0.35" stroke-dasharray="0.8 0.8"/>
+</g>
+
+<rect id="trim" x="3" y="3" width="200" height="150" fill="none" stroke="#ff00ff" stroke-width="0.25" stroke-dasharray="1.5 1" style="display:none"/>
+</svg>
+<script>
+const NS='http://www.w3.org/2000/svg';
+let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+const el=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent.appendChild(e);return e;};
+// stars
+const st=document.getElementById('stars');
+for(let i=0;i<140;i++){el('circle',{cx:(rnd()*206).toFixed(2),cy:(rnd()*120).toFixed(2),r:(0.15+rnd()*0.45).toFixed(2),fill:'#fff',opacity:(0.4+rnd()*0.6).toFixed(2)},st);}
+// snowflakes (hand placed, avoiding logo/boy core)
+const fl=document.getElementById('flakes');
+[[18,12,0.75],[60,10,0.55],[96,22,0.9],[150,14,0.6],[188,24,0.8],[104,52,0.45],[200,70,0.55],[8,62,0.5],[112,104,0.45],[178,100,0.4],[90,70,0.35],[132,8,0.35],[40,22,0.3],[170,58,0.3]]
+ .forEach(([x,y,s])=>{const u=el('use',{href:'#flake',transform:`translate(${x},${y}) scale(${s}) rotate(${(rnd()*30).toFixed(1)})`},fl);});
+// net
+const net=document.getElementById('net');
+for(let x=0;x<=68;x+=3.4) el('line',{x1:x,y1:0,x2:x,y2:40},net);
+for(let y=0;y<=40;y+=3.4) el('line',{x1:0,y1:y,x2:68,y2:y},net);
+// trees
+function tree(parent,x,y,h,col,op){
+  const g=el('g',{transform:`translate(${x},${y})`,opacity:op},parent);
+  el('rect',{x:-h*0.04,y:-h*0.08,width:h*0.08,height:h*0.1,fill:'#3c2a22'},g);
+  const tiers=4;
+  for(let i=0;i<tiers;i++){
+    const top=-h+i*h*0.22, bot=top+h*0.36, w=h*(0.18+i*0.1);
+    el('path',{d:`M0 ${top} L${w} ${bot} Q0 ${bot-h*0.05} ${-w} ${bot} Z`,fill:col},g);
+    const sw=w*0.62, sb=top+h*0.36*0.62;
+    el('path',{d:`M0 ${top} L${sw} ${sb} Q${sw*0.5} ${sb-h*0.04} ${sw*0.2} ${sb+h*0.02} Q0 ${sb-h*0.03} ${-sw*0.3} ${sb+h*0.015} Q${-sw*0.6} ${sb-h*0.03} ${-sw} ${sb} Z`,fill:'#f4faff'},g);
+  }
+}
+const far=document.getElementById('far');
+[[40,121,22],[52,120,16],[100,119,18],[150,118,20],[166,118,14],[118,120,12]].forEach(([x,y,h])=>tree(far,x,y,h,'#2d6a86',0.75));
+const tr=document.getElementById('trees');
+[[10,124,46],[28,126,30],[190,123,44],[174,126,28],[204,127,30]].forEach(([x,y,h])=>tree(tr,x,y,h,'#1f5a6e',1));
+// shield stripes
+const sp=document.getElementById('stripes');
+for(let i=0;i<8;i++) el('rect',{x:5+i*6.75,y:42,width:6.75,height:40,fill:i%2?'#5ea2f2':'#1f4fb3'},sp);
+</script>
+</body></html>
