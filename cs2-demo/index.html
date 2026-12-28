@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<title>Демки CS2 в 3D</title>
+<meta name="claude:search" content="Просмотрщик демок Counter-Strike 2 с FACEIT в 3D прямо в браузере. Открываешь файл .dem или .dem.zst и смотришь матч: игроки, выстрелы, гранаты, бомба, раунды, киллфид, таблица. Свободная камера, вид сверху, слежение и вид от первого лица. CS2 demo viewer, replay, реплей.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@500;700;900&family=Sofia+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<canvas id="view" aria-label="3D-сцена матча"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<main id="start">
+  <div class="intro">
+    <h1>Демки CS2 в&nbsp;3D</h1>
+    <p class="lead">Откройте файл матча с FACEIT и смотрите его с любой точки: сверху, сбоку, за спиной игрока или его глазами.</p>
+    <label id="drop" for="file">
+      <b>Выбрать демку</b>
+      <span>или перетащите файл .dem, .dem.zst, .dem.gz</span>
+      <input id="file" type="file" accept=".dem,.zst,.gz">
+    </label>
+    <button id="sample" class="ghost" type="button">Посмотреть пример матча</button>
+    <div id="busy" hidden role="status"><div class="bar"><i></i></div><span></span></div>
+    <p id="error" role="alert" hidden></p>
+    <ol class="how">
+      <li>На FACEIT откройте страницу сыгранного матча.</li>
+      <li>Нажмите «Watch demo» и скачайте файл.</li>
+      <li>Откройте его здесь. Распаковывать .zst и .gz не нужно.</li>
+    </ol>
+    <p class="note">Файл разбирается на вашем устройстве и никуда не отправляется.</p>
+  </div>
+</main>
+
+<div id="ui" hidden>
+  <header>
+    <div class="side t"><span id="nameT"></span><b id="scoreT">0</b></div>
+    <div class="clock"><b id="clock">0:00</b><span id="phase"></span></div>
+    <div class="side ct"><b id="scoreCT">0</b><span id="nameCT"></span></div>
+  </header>
+  <div id="teamT" class="team t"></div>
+  <div id="teamCT" class="team ct"></div>
+  <div id="feed" aria-live="off"></div>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Камера">
+      <button data-cam="free" type="button">Свободно</button><button data-cam="top" type="button">Сверху</button><button data-cam="follow" type="button">За игроком</button><button data-cam="pov" type="button">Глазами</button>
+    </div>
+    <label id="cutBox" class="cut">Срез этажей <input id="cut" type="range" min="0" max="100" value="100"></label>
+  </div>
+  <footer>
+    <div id="rounds" class="scroll"></div>
+    <div id="track"><canvas id="marks"></canvas><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Время раунда"></div>
+    <div class="ctl">
+      <button id="prev" type="button" aria-label="Предыдущий раунд"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5v14L9 12z"/></svg></button>
+      <button id="play" type="button" aria-label="Пауза или воспроизведение"><svg viewBox="0 0 24 24"><path id="playIcon" d="M7 5v14l12-7z"/></svg></button>
+      <button id="next" type="button" aria-label="Следующий раунд"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5v14l10-7z"/></svg></button>
+      <select id="speed" aria-label="Скорость"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+      <span class="grow"></span>
+      <button id="stats" type="button">Таблица</button>
+      <button id="keys" type="button">Клавиши</button>
+      <button id="again" type="button">Другая демка</button>
+    </div>
+  </footer>
+</div>
+<dialog id="dlg"><div id="dlgBody"></div><form method="dialog"><button>Закрыть</button></form></dialog>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"}}</script>
+<script type="module" src="app.js"></script>
+</body></html>
