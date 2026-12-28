@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { loadMap, buildWorld, skyOf } from './world.js';
+import { makeFigure } from './figure.js';
 
 const $ = id => document.getElementById(id);
 const RATE = 64, BOMB = 40 * RATE, ROUND = 115;
@@ -18,8 +20,11 @@ const camera = new THREE.PerspectiveCamera(45, 1, 4, 30000);
 camera.up.set(0, 0, 1);
 const ctl = new OrbitControls(camera, renderer.domElement);
 ctl.maxPolarAngle = Math.PI * 0.49; ctl.minDistance = 80; ctl.maxDistance = 14000; ctl.enableDamping = true; ctl.dampingFactor = 0.12; ctl.zoomToCursor = true;
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8d8877, 2.1));
-const sun = new THREE.DirectionalLight(0xfff1d8, 2.2); sun.position.set(-0.6, -0.9, 1.6); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xe6efff, 0xb8a78c, 2.0));
+const sun = new THREE.DirectionalLight(0xffeccb, 3.1); scene.add(sun, sun.target);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false; // карта неподвижна: тень считаем только при смене среза
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.normalBias = 5; sun.shadow.bias = -0.0006;
+let real = null, roofs = false, shadowKey = ''; // real — настоящая геометрия, если карта известна
 const cutPlane = new THREE.Plane(new THREE.Vector3(0, 0, -1), 1e5);
 let world = new THREE.Group(); scene.add(world);
 let dynamic = new THREE.Group(); scene.add(dynamic);
@@ -37,7 +42,7 @@ addEventListener('resize', resize);
 // ═════════ карта: восстанавливаем поверхность по следам игроков ═════════
 let bounds = null;
 function buildMap(R) {
-  world.removeFromParent(); world.traverse(o => { o.geometry?.dispose(); }); world = new THREE.Group(); scene.add(world);
+  world.removeFromParent(); world.traverse(o => { if (!o.isGroup) o.geometry?.dispose(); }); world = new THREE.Group(); scene.add(world);
   const G = R.grid, F = R.floor, cells = new Map(), key = (x, y) => (x + 4096) * 8192 + y + 4096;
   const near = (x, y, z, d) => { const l = cells.get(key(x, y)); if (l) for (const c of l) if (Math.abs(c.z - z) < d) return c; return null; };
   const put = (x, y, z, wall) => { const k = key(x, y), c = { x, y, z, wall }; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(c); return c; };
@@ -99,21 +104,16 @@ function buildMap(R) {
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
-  world.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, clippingPlanes: [cutPlane] })));
+  if (!real) world.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, clippingPlanes: [cutPlane] })));
+  if (real) world.add(real.group); // восстановленная поверхность нужна только для границ
   bounds = { lo, hi, cx: (x0 + x1 + 1) / 2 * G, cy: (y0 + y1 + 1) / 2 * G, size: Math.max(x1 - x0, y1 - y0) * G };
+  const S = bounds.size * 0.62, sc = sun.shadow.camera; sun.target.position.set(bounds.cx, bounds.cy, bounds.lo); sun.position.set(bounds.cx - 2600, bounds.cy - 3400, bounds.lo + 5200); sun.target.updateMatrixWorld();
+  Object.assign(sc, { left: -S, right: S, top: S, bottom: -S, near: 100, far: 13000 }); sc.updateProjectionMatrix(); shadowKey = '';
 }
 
 // ═════════ игроки ═════════
-const GEO = {
-  body: new THREE.CapsuleGeometry(13, 30, 6, 14).rotateX(Math.PI / 2).translate(0, 0, 28),
-  head: new THREE.SphereGeometry(8.5, 18, 14), gun: new THREE.BoxGeometry(34, 3.4, 5).translate(20, 0, 0), pack: new THREE.BoxGeometry(9, 18, 22).translate(-13, 0, 38),
-  ring: new THREE.RingGeometry(24, 30, 36), nade: new THREE.SphereGeometry(6, 12, 10), smoke: new THREE.IcosahedronGeometry(1, 3), fire: new THREE.ConeGeometry(34, 60, 7).rotateX(Math.PI / 2).translate(0, 0, 26),
-  c4: new THREE.BoxGeometry(18, 12, 8), cross: (() => { const s = new THREE.Shape(); const a = 4, b = 20; [[-a, -b], [a, -b], [a, -a], [b, -a], [b, a], [a, a], [a, b], [-a, b], [-a, a], [-b, a], [-b, -a], [-a, -a]].forEach((p, i) => i ? s.lineTo(...p) : s.moveTo(...p)); return new THREE.ShapeGeometry(s).rotateZ(Math.PI / 4); })(),
-};
-const MAT = { 2: new THREE.MeshLambertMaterial({ color: COL[2] }), 3: new THREE.MeshLambertMaterial({ color: COL[3] }), skin: new THREE.MeshLambertMaterial({ color: 0xe8c39e }), gun: new THREE.MeshLambertMaterial({ color: 0x22241f }), sel: new THREE.MeshBasicMaterial({ color: 0xffd24a, side: 2 }), c4: new THREE.MeshLambertMaterial({ color: 0xc8321f }),
-  x2: new THREE.MeshBasicMaterial({ color: 0x8f4d0d, side: 2 }), x3: new THREE.MeshBasicMaterial({ color: 0x1d4a78, side: 2 }) };
-const ghost = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.4, depthWrite: false, depthFunc: THREE.GreaterDepth });
-const GHOST = { 2: ghost(COL[2]), 3: ghost(COL[3]) }; // силуэт сквозь стены
+const GEO = { nade: new THREE.SphereGeometry(6, 12, 10), smoke: new THREE.IcosahedronGeometry(1, 3), fire: new THREE.ConeGeometry(34, 60, 7).rotateX(Math.PI / 2).translate(0, 0, 26), c4: new THREE.BoxGeometry(18, 12, 8) };
+const MAT = { c4: new THREE.MeshLambertMaterial({ color: 0xc8321f }) };
 const NADE = { smoke: 0x6d7268, flash: 0xffffff, he: 0x4b7a2a, molotov: 0xe0461c, incendiary: 0xe0461c, decoy: 0xa89a6a };
 
 let R = null, M = 0, V = [], round = 0, tick = 0, playing = false, speed = 1, cam = 'free', sel = -1, cut = 100, killsAll = [], fx = [], order = { 2: [], 3: [] };
@@ -121,13 +121,9 @@ let R = null, M = 0, V = [], round = 0, tick = 0, playing = false, speed = 1, ca
 function makePlayers() {
   dynamic.removeFromParent(); dynamic = new THREE.Group(); scene.add(dynamic); $('labels').textContent = ''; fx = [];
   V = R.players.map((p, i) => {
-    const g = new THREE.Group(), up = new THREE.Group(), aim = new THREE.Group();
-    const body = new THREE.Mesh(GEO.body, MAT[2]), pack = new THREE.Mesh(GEO.pack, MAT.gun), head = new THREE.Mesh(GEO.head, MAT.skin), gun = new THREE.Mesh(GEO.gun, MAT.gun);
-    head.position.z = 64; aim.position.set(4, -8, 48); aim.add(gun); const gb = new THREE.Mesh(GEO.body, GHOST[2]); gb.renderOrder = 2; up.add(body, pack, head, aim, gb);
-    const ring = new THREE.Mesh(GEO.ring, MAT.sel); ring.position.z = 3; g.add(up, ring);
-    const x = new THREE.Mesh(GEO.cross, MAT.x2); dynamic.add(g, x);
+    const fig = makeFigure(); dynamic.add(fig.root);
     const label = el('div', '', p.name); $('labels').append(label);
-    return { g, up, gb, body, aim, ring, x, label, s: { team: 0, hp: 0 } };
+    return { fig, label, s: { team: 0, hp: 0 } };
   });
 }
 
@@ -213,7 +209,8 @@ function prepare() {
     r.shots = E.filter(e => e.name === 'weapon_fire' && e.userid >= 0 && e.tick >= r.start && e.tick <= r.end && !/knife|bayonet|grenade|flashbang|molotov|c4|decoy|taser|healthshot/.test(e.weapon)).map(e => {
       const f = frameAt(e.tick), k = (e.tick - R.ticks[f]) / 4, s = stateOf(e.userid, f, clamp(k, 0, 1)), z = s.z + (s.fl & 8 ? 44 : 60), v = shotsHit.get(e.tick + ':' + e.userid);
       const y = s.yaw * Math.PI / 180, p = s.pitch * Math.PI / 180;
-      let b = [s.x + Math.cos(y) * Math.cos(p) * 900, s.y + Math.sin(y) * Math.cos(p) * 900, z - Math.sin(p) * 900];
+      const dir = [Math.cos(y) * Math.cos(p), Math.sin(y) * Math.cos(p), -Math.sin(p)], far = v === undefined && real ? real.ray([s.x, s.y, z], dir, 4000) : 900;
+      let b = [s.x + dir[0] * far, s.y + dir[1] * far, z + dir[2] * far];
       if (v !== undefined) { const q = stateOf(v, f, 0); b = [q.x, q.y, q.z + 50]; }
       return { tick: e.tick, hit: v !== undefined, a: [s.x + Math.cos(y) * 30, s.y + Math.sin(y) * 30, z - 8], b };
     });
@@ -240,7 +237,7 @@ function statsUntil(t) {
 }
 
 const WEAP = { ak47: 'AK-47', m4a1: 'M4A4', m4a1_silencer: 'M4A1-S', awp: 'AWP', deagle: 'Deagle', usp_silencer: 'USP-S', glock: 'Glock', hkp2000: 'P2000', p250: 'P250', tec9: 'Tec-9', fiveseven: 'Five-SeveN', cz75a: 'CZ75', elite: 'Berettas', revolver: 'R8', ssg08: 'Scout', famas: 'FAMAS', galilar: 'Galil', aug: 'AUG', sg556: 'SG 553', mac10: 'MAC-10', mp9: 'MP9', mp7: 'MP7', mp5sd: 'MP5', ump45: 'UMP', p90: 'P90', bizon: 'Bizon', nova: 'Nova', xm1014: 'XM1014', mag7: 'MAG-7', sawedoff: 'Sawed-Off', negev: 'Negev', m249: 'M249', scar20: 'SCAR-20', g3sg1: 'G3SG1', hegrenade: 'HE', inferno: 'огонь', molotov: 'молотов', planted_c4: 'взрыв C4', world: 'падение', taser: 'Zeus', flashbang: 'флешка' };
-const weapName = w => /knife|bayonet/.test(w) ? 'нож' : WEAP[w] || w;
+const weapName = w => /knife|bayonet/.test(w) ? 'нож' : WEAP[w = w.replace(/_txz\d+$/, '')] || w;
 const itemName = d => R.items[d] || (d >= 500 && d < 600 ? 'Нож' : '');
 const REASON = { 1: 'бомба взорвана', 7: 'бомба обезврежена', 8: 'все террористы убиты', 9: 'весь спецназ убит', 12: 'время вышло', 17: 'сдались', 18: 'сдались' };
 
@@ -350,13 +347,19 @@ function draw() {
   const f = frameAt(tick), nt = R.ticks[Math.min(f + 1, R.ticks.length - 1)], k = nt > R.ticks[f] ? clamp((tick - R.ticks[f]) / (nt - R.ticks[f]), 0, 1) : 0;
   V.forEach((v, i) => {
     const s = v.s = stateOf(i, f, k), on = s.team === 2 || s.team === 3, alive = on && s.hp > 0;
-    v.g.visible = alive && !(cam === 'pov' && i === sel); v.x.visible = on && !alive && s.x !== 0 && tick >= R.cur.live;
-    if (alive) { v.g.position.set(s.x, s.y, s.z); v.up.rotation.z = s.yaw * Math.PI / 180; v.up.scale.z = s.fl & 8 ? 0.72 : 1; v.aim.rotation.y = s.pitch * Math.PI / 180; v.body.material = MAT[s.team]; v.gb.material = GHOST[s.team]; v.ring.visible = i === sel; }
-    else if (v.x.visible) { v.x.position.set(s.x, s.y, s.z + 3); v.x.material = s.team === 2 ? MAT.x2 : MAT.x3; }
+    v.up = alive && !(cam === 'pov' && i === sel);
+    v.fig.root.visible = v.up || (on && !alive && s.x !== 0 && tick >= R.cur.live); if (v.fig.root.visible) v.fig.pose(s, tick, i === sel);
   });
   drawEffects(tick);
   const auto = cut >= 100; // при слежении потолок над игроком убирается сам
   cutPlane.constant = !auto ? bounds.lo + 40 + (bounds.hi - bounds.lo + 60) * cut / 100 : cam === 'follow' && V[sel]?.s.hp ? V[sel].s.z + 170 : 1e5;
+  // крыши прячем, когда смотрим снаружи, и возвращаем в виде от первого лица
+  const showRoof = cam === 'pov' || roofs, sky = showRoof && real ? skyOf(R.header.map) : 0xb9b6aa;
+  if (cam === 'pov' && auto) cutPlane.constant = 1e5;
+  if (scene.background.getHex() !== sky) scene.background.set(sky);
+  if (real) { real.U.uRoof.value = showRoof ? 1 : 0; real.U.uCut.value = showRoof && auto ? 1e6 : cutPlane.constant; }
+  if (real) { const f = cam === 'follow' && V[sel]?.up ? V[sel].s : null; real.U.uWho.value.set(f?.x || 0, f?.y || 0, f?.z || 0, f ? 1 : 0); }
+  const sk = showRoof + ':' + cut + ':' + (real ? 1 : 0); if (sk !== shadowKey) { shadowKey = sk; const u = real?.U.uCut, was = u?.value; if (u && auto) u.value = 1e6; renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); if (u) u.value = was; }
   if (cam === 'pov' && sel >= 0) {
     const s = V[sel].s, y = s.yaw * Math.PI / 180, p = s.pitch * Math.PI / 180, z = s.z + (s.fl & 8 ? 46 : 64);
     if (s.hp) { camera.position.set(s.x, s.y, z); camera.lookAt(s.x + Math.cos(y) * Math.cos(p), s.y + Math.sin(y) * Math.cos(p), z - Math.sin(p)); }
@@ -366,12 +369,12 @@ function draw() {
     ctl.update();
   }
   camera.updateMatrixWorld();
-  V.forEach((v, i) => { if (v.g.visible) { v.label.className = side(v.s.team) + (i === sel ? ' sel' : ''); place(v.label, v.s.x, v.s.y, v.s.z + 88); } else v.label.style.display = 'none'; });
+  V.forEach((v, i) => { if (v.up) { v.label.className = side(v.s.team) + (i === sel ? ' sel' : ''); place(v.label, v.s.x, v.s.y, v.s.z + 88); } else v.label.style.display = 'none'; });
   // бомба
   if (c4Mesh.parent !== dynamic) { dynamic.add(c4Mesh); $('labels').append(c4Label); }
   const b = R.bombNow, c = R.c4.subarray(f * 4, f * 4 + 4); let bp = null, carried = false;
   if (b && !(b.exploded > 0 && tick >= b.exploded)) bp = b.pos; else if (!b && c[0] === -1 && tick >= R.cur.live) bp = [c[1], c[2], c[3]];
-  else if (!b && c[0] >= 0 && V[c[0]]?.g.visible) { const s = V[c[0]].s; bp = [s.x, s.y, s.z + 100]; carried = true; }
+  else if (!b && c[0] >= 0 && V[c[0]]?.up) { const s = V[c[0]].s; bp = [s.x, s.y, s.z + 100]; carried = true; }
   c4Mesh.visible = !!bp && !carried; if (bp) { if (!carried) c4Mesh.position.set(bp[0], bp[1], bp[2] + 5); const blink = b && b.defused < 0 && Math.floor(tick / 16) % 2; c4Label.style.opacity = blink ? 0.55 : 1; c4Label.textContent = b && b.defused > 0 && tick >= b.defused ? 'C4 обезврежена' : 'C4'; place(c4Label, bp[0], bp[1], carried ? bp[2] + (camera.position.distanceTo(v3.set(...bp)) * 0.03) : bp[2] + 24); } else c4Label.style.display = 'none';
   renderer.render(scene, camera);
 }
@@ -391,9 +394,11 @@ function loop(now) {
 }
 
 // ═════════ загрузка ═════════
-function open(res, bg = false) {
-  demoBg = bg;
-  R = res; M = R.players.length; prepare(); buildMap(R); makePlayers(); sel = -1; ready = false;
+async function open(res, bg = false) {
+  const map = await loadMap(res.header.map || '').catch(() => null); // нет модели — рисуем рельеф по следам
+  if (bg && document.body.classList.contains('busy')) return;
+  real?.dispose(); demoBg = bg;
+  R = res; M = R.players.length; real = map ? buildWorld(map, R) : null; roofs = false; $('roof').checked = false; $('roofBox').hidden = !map; prepare(); buildMap(R); makePlayers(); sel = -1; ready = false;
   $('rounds').textContent = '';
   R.rounds.forEach((r, i) => { const b = el('button', 'w' + r.winner, i + 1); b.type = 'button'; b.title = `Раунд ${i + 1}: ${r.winner === 2 ? 'победа террористов' : r.winner === 3 ? 'победа спецназа' : 'запись оборвалась'}${REASON[r.reason] ? ', ' + REASON[r.reason] : ''}`; b.onclick = () => goRound(i); $('rounds').append(b); });
   $('start').hidden = !bg; $('ui').hidden = bg; resize(); $('cutBox').hidden = bounds.hi - bounds.lo < 200; $('cut').value = cut = 100;
@@ -415,7 +420,7 @@ function load(file) {
   };
   worker.postMessage(file);
 }
-function done(r, bg) { document.body.classList.remove('busy'); $('busy').hidden = true; try { open(r, bg); } catch (e) { console.error(e); R = null; $('ui').hidden = true; $('start').hidden = false; fail('Демка прочитана, но показать её не получилось: ' + e.message); } }
+async function done(r, bg) { if (!bg) status(1, 'Загружаю карту'); try { await open(r, bg); } catch (e) { console.error(e); R = null; $('ui').hidden = true; $('start').hidden = false; return fail('Демка прочитана, но показать её не получилось: ' + e.message); } if (!bg) { document.body.classList.remove('busy'); $('busy').hidden = true; } }
 const unpack = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
 let example = null;
 async function sample(bg) {
@@ -438,6 +443,7 @@ $('speed').onchange = e => { speed = +e.target.value; };
 $('seek').oninput = e => { tick = +e.target.value; hudAt = -1e9; };
 $('stats').onclick = table; $('keys').onclick = help;
 $('again').onclick = () => { document.title = 'Демки CS2 в 3D'; speed = 1; $('speed').value = 1; sample(true); };
+$('roof').onchange = e => { roofs = e.target.checked; };
 $('cut').oninput = e => { cut = +e.target.value; };
 document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => setCam(b.dataset.cam));
 addEventListener('keydown', e => {

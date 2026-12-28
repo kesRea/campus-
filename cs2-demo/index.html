@@ -2,7 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8">
 <title>Демки CS2 в 3D</title>
-<meta name="claude:search" content="Просмотрщик демок Counter-Strike 2 с FACEIT в 3D прямо в браузере. Открываешь файл .dem или .dem.zst и смотришь матч: игроки, выстрелы, гранаты, бомба, раунды, киллфид, таблица. Свободная камера, вид сверху, слежение и вид от первого лица. CS2 demo viewer, replay, реплей.">
+<meta name="claude:search" content="Просмотрщик демок Counter-Strike 2 с FACEIT в 3D прямо в браузере. Открываешь файл .dem или .dem.zst и смотришь матч: игроки, выстрелы, гранаты, бомба, раунды, киллфид, таблица. Настоящая геометрия карт, свободная камера, вид сверху, слежение и вид от первого лица. CS2 demo viewer, replay, реплей.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@500;700;900&family=Sofia+Sans:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -44,6 +44,7 @@
     <div class="seg" role="group" aria-label="Камера">
       <button data-cam="free" type="button">Свободно</button><button data-cam="top" type="button">Сверху</button><button data-cam="follow" type="button">За игроком</button><button data-cam="pov" type="button">Глазами</button>
     </div>
+    <label id="roofBox" class="cut"><input id="roof" type="checkbox"> Крыши</label>
     <label id="cutBox" class="cut">Срез этажей <input id="cut" type="range" min="0" max="100" value="100"></label>
   </div>
   <footer>
